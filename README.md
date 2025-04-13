@@ -1,3 +1,5 @@
 - [Tokio Tutorial](https://tokio.rs/tokio/tutorial)
 - A Tokio task is an asynchronous green thread.
 - Tasks are the unit of execution managed by the scheduler. 
+- [Common Rust Lifetime Misconceptions](https://github.com/pretzelhammer/rust-blog/blob/master/posts/common-rust-lifetime-misconceptions.md)
+- Tasks spawned by `tokio::spawn` must implement `Send`
