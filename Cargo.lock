@@ -54,6 +54,7 @@ dependencies = [
 name = "async-rust-with-tokio-by-example"
 version = "0.1.0"
 dependencies = [
+ "bytes",
  "mini-redis",
  "tokio",
 ]

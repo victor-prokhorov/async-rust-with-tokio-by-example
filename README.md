@@ -3,3 +3,30 @@
 - Tasks are the unit of execution managed by the scheduler. 
 - [Common Rust Lifetime Misconceptions](https://github.com/pretzelhammer/rust-blog/blob/master/posts/common-rust-lifetime-misconceptions.md)
 - Tasks spawned by `tokio::spawn` must implement `Send`
+- As a rule of thumb, using a synchronous mutex from within asynchronous code is fine as long as contention remains low and the lock is not held across calls to `.await`.
+- The primary feature of the Tokio mutex is that it can be held across an `.await` without any issues. That said, an asynchronous mutex is more expensive than an ordinary mutex.
+- If contention on a synchronous mutex becomes a problem, the best fix is rarely to switch to the Tokio mutex. Instead, options to consider are to:
+    - Let a dedicated task manage state and use message passing.
+    - Shard the mutex. `type ShardedDb = Arc<Vec<Mutex<HashMap<String, Vec<u8>>>>>;`
+    - Restructure the code to avoid the mutex.
+- Restructure your code to not hold the lock across an .await
+```
+use std::sync::Mutex;
+
+struct CanIncrement {
+    mutex: Mutex<i32>,
+}
+impl CanIncrement {
+    // This function is not marked async.
+    fn increment(&self) {
+        let mut lock = self.mutex.lock().unwrap();
+        *lock += 1;
+    }
+}
+
+async fn increment_and_do_stuff(can_incr: &CanIncrement) {
+    can_incr.increment();
+    do_something_async().await;
+}
+```
+- [Shared mutable state in Rust](https://draft.ryhl.io/blog/shared-mutable-state/)
