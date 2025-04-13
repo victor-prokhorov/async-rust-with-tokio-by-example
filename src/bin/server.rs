@@ -33,12 +33,12 @@ async fn process(socket: TcpStream, db: Db) {
             Get(cmd) => {
                 let db = db.lock().unwrap();
                 if let Some(value) = db.get(cmd.key()) {
-                    Frame::Bulk(value.clone().into())
+                    Frame::Bulk(value.clone())
                 } else {
                     Frame::Null
                 }
             }
-            cmd => panic!("unimplemented {:?}", cmd),
+            cmd => panic!("unimplemented {cmd:?}"),
         };
         connection.write_frame(&response).await.unwrap();
     }
