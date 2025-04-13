@@ -1,1 +1,3 @@
 - [Tokio Tutorial](https://tokio.rs/tokio/tutorial)
+- A Tokio task is an asynchronous green thread.
+- Tasks are the unit of execution managed by the scheduler. 
