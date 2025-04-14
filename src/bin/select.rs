@@ -1,17 +1,28 @@
 use tokio::sync::oneshot;
+use tokio::time::{self, sleep, Duration};
+
+async fn compute() -> u64 {
+    println!("Starting compute.");
+    sleep(Duration::from_secs(2)).await;
+    0
+}
 
 #[tokio::main]
 async fn main() {
-    let (tx1, rx1) = oneshot::channel();
-    let (tx2, rx2) = oneshot::channel();
-    tokio::spawn(async {
-        let _ = tx1.send("1");
+    let (mut tx, rx) = oneshot::channel();
+    tokio::spawn(async move {
+        tokio::select! {
+            () = tx.closed() => println!("The receiver dropped, no need to do any further work."),
+            value = compute() => {
+                println!("Computed {value}.");
+                _ = tx.send(value);
+            }
+        }
     });
-    tokio::spawn(async {
-        let _ = tx2.send("2");
-    });
-    tokio::select! {
-        val = rx1 => println!("rx1 completed first with {val:?}"),
-        val = rx2 => println!("rx2 completed first with {val:?}"),
+    let result = time::timeout(Duration::from_secs(1), rx).await;
+    match result {
+        Ok(Ok(value)) => println!("Received {value}."),
+        Ok(Err(_)) => println!("Receiver dropped before value could be sent."),
+        Err(_) => println!("Timeout reached before receiving the value."),
     }
 }
