@@ -32,3 +32,4 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - [Shared mutable state in Rust](https://draft.ryhl.io/blog/shared-mutable-state/)
 - Once the ... messages are stored in the channel, calling `send(...).await` will go to sleep until a message has been removed by the receiver.
 - Unbounded queues will eventually fill up all available memory and cause the system to fail in unpredictable ways.
+- `RUSTFLAGS="--emit=mir" cargo build`
