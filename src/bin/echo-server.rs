@@ -10,13 +10,12 @@ async fn main() -> io::Result<()> {
             let mut buf = vec![0; 1024];
             loop {
                 match socket.read(&mut buf).await {
-                    Ok(0) => return,
+                    Ok(0) | Err(_) => return,
                     Ok(n) => {
                         if socket.write_all(&buf[..n]).await.is_err() {
                             return;
                         }
                     }
-                    Err(_) => return,
                 }
             }
         });
