@@ -1,5 +1,5 @@
 use tokio::sync::oneshot;
-use tokio::time::{self, sleep, Duration};
+use tokio::time::{self, Duration, sleep};
 
 async fn compute() -> u64 {
     println!("Starting compute.");
