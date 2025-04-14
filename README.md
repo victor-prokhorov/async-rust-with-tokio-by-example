@@ -34,3 +34,5 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - Unbounded queues will eventually fill up all available memory and cause the system to fail in unpredictable ways.
 - `RUSTFLAGS="--emit=mir" cargo build`
 - Forgetting to wake a task after returning `Poll::Pending` is a common source of bugs.
+- `<pattern> = <async expression> (, if <precondition>)? => <handler>,`
+- `else => <expression>`
