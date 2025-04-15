@@ -1,4 +1,4 @@
-use tokio::time::{sleep, Duration};
+use tokio::time::{Duration, sleep};
 
 async fn run_serially<FutOutput, FutBuilder, Fut>(futures: Vec<FutBuilder>)
 where
