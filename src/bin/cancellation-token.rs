@@ -11,10 +11,10 @@ async fn main() {
     let task1_handle = tokio::spawn(async move {
         tokio::select! {
             // Step 3: Using cloned token to listen to cancellation requests
-            _ = cloned_token.cancelled() => {
+            () = cloned_token.cancelled() => {
                 println!("The token was cancelled, task can shut down");
             }
-            _ = tokio::time::sleep(std::time::Duration::from_secs(9999)) => {
+            () = tokio::time::sleep(std::time::Duration::from_secs(9999)) => {
                 // Long work has completed
             }
         }
@@ -27,5 +27,5 @@ async fn main() {
         token.cancel();
     });
     println!("Wait for tasks to complete");
-    task1_handle.await.unwrap()
+    task1_handle.await.unwrap();
 }
