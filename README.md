@@ -1,4 +1,5 @@
-- [Tokio Tutorial](https://tokio.rs/tokio/tutorial)
+### [Tokio Tutorial](https://tokio.rs/tokio/tutorial)
+
 - A Tokio task is an asynchronous green thread.
 - Tasks are the unit of execution managed by the scheduler. 
 - [Common Rust Lifetime Misconceptions](https://github.com/pretzelhammer/rust-blog/blob/master/posts/common-rust-lifetime-misconceptions.md)
@@ -40,3 +41,7 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - A `Stream` is an asynchronous sequence of values. It can be thought of as an asynchronous version of the standard library's `Iterator` trait.
 - Keep in mind that the `start_paused` attribute requires the tokio feature `test-util`
 - Of course, the temporal order of future resolution is maintained, even when using different time-related futures.
+
+### [1 Hour Dive into Asynchronous Rust](https://www.youtube.com/watch?v=0HwrZp9CBD4)
+
+- [Slides](https://github.com/thebracket/Ardan-1HourAsync)
