@@ -1,4 +1,4 @@
-use tokio::time::{Duration, sleep};
+use tokio::time::{sleep, Duration};
 
 async fn run_serially<FutOutput, FutBuilder, Fut>(futures: Vec<FutBuilder>)
 where
@@ -14,20 +14,21 @@ async fn run_within_tasks<FutOutput, FutBuilder, Fut>(futures: Vec<FutBuilder>)
 where
     FutBuilder: FnOnce() -> Fut + Send + 'static,
     Fut: std::future::Future<Output = FutOutput> + Send + 'static,
+    FutOutput: Send + 'static,
 {
     let handles = futures
         .into_iter()
         .map(|fut| {
-            println!("spawning new task");
+            println!("spawning new task, it will be scheduled right now");
             // *DO NOT AWAIT* in the loop
             // this would suspend spawning next task
-            tokio::spawn(async move {
-                fut().await;
-            })
+            let future = fut();
+            tokio::spawn(future)
         })
         .collect::<Vec<_>>();
+    println!("build handles");
     for handle in handles {
-        println!("starting to drive task toward completion");
+        println!("starting to drive task toward completion with `.await`");
         let _ = handle.await;
     }
 }
