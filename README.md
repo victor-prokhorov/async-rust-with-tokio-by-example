@@ -45,3 +45,5 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 ### [1 Hour Dive into Asynchronous Rust](https://www.youtube.com/watch?v=0HwrZp9CBD4)
 
 - [Slides](https://github.com/thebracket/Ardan-1HourAsync)
+- [`Runtime` and `block_on`](https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html)
+- `RUSTFLAGS="--cfg tokio_unstable" cargo run` with `console-subscriber`
