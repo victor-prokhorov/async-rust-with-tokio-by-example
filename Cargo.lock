@@ -54,8 +54,10 @@ dependencies = [
 name = "async-rust-with-tokio-by-example"
 version = "0.1.0"
 dependencies = [
+ "async-stream",
  "bytes",
  "futures",
+ "futures-util",
  "mini-redis",
  "tokio",
  "tokio-stream",
