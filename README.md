@@ -38,3 +38,5 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - `else => <expression>`
 - The `select!` macro runs all branches concurrently on the same task. Because all branches of the `select!` macro are executed on the same task, they will never run simultaneously. The `select!` macro multiplexes asynchronous operations on a single task.
 - A `Stream` is an asynchronous sequence of values. It can be thought of as an asynchronous version of the standard library's `Iterator` trait.
+- Keep in mind that the `start_paused` attribute requires the tokio feature `test-util`
+- Of course, the temporal order of future resolution is maintained, even when using different time-related futures.
