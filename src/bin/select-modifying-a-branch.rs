@@ -4,10 +4,8 @@ use tokio::time::sleep;
 
 async fn action(input: Option<i32>) -> Option<String> {
     println!("action before `.await`, input = {input:?}");
-    let i = match input {
-        Some(input) => input,
-        None => return None,
-    };
+    let i = input?;
+    println!("action after early return");
     sleep(Duration::from_secs(1)).await;
     println!("action after `.await`, input = {input:?}");
     Some(i.to_string())
@@ -29,11 +27,10 @@ async fn main() {
             res = &mut operation, if !done => {
                 done = true;
                 if let Some(v) = res {
-                    println!("GOT = {}", v);
+                    println!("GOT = {v}");
                     return;
-                } else {
-                    println!("made progress on operation, `done` set to `true`");
                 }
+                println!("made progress on operation, `done` set to `true`");
             }
             Some(v) = rx.recv() => {
                 println!("received {v}");

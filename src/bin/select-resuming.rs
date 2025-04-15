@@ -6,7 +6,7 @@ async fn action() {
     for i in 0..10 {
         sleep(Duration::from_millis(100)).await;
         tokio::task::yield_now().await;
-        println!("action {i}")
+        println!("action {i}");
     }
     println!("action completed");
 }
@@ -26,7 +26,7 @@ async fn main() {
     loop {
         tokio::select! {
             //  Each iteration of the loop uses the same operation instead of issuing a new call to `action()`.
-            _ = &mut operation => {
+            () = &mut operation => {
                 println!("operation driven to completion");
                 break;
             },

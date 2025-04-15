@@ -36,3 +36,4 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - Forgetting to wake a task after returning `Poll::Pending` is a common source of bugs.
 - `<pattern> = <async expression> (, if <precondition>)? => <handler>,`
 - `else => <expression>`
+- The `select!` macro runs all branches concurrently on the same task. Because all branches of the `select!` macro are executed on the same task, they will never run simultaneously. The `select!` macro multiplexes asynchronous operations on a single task.
