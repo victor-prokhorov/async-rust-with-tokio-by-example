@@ -24,7 +24,9 @@ async fn main() {
         log_thread("CPU");
         // thus we *CAN* sleep the thread now!
         std::thread::sleep(Duration::from_secs(5));
-        println!("CPU heavy task finished, and if everything went right it did *NOT BLOCKED* other async tasks");
+        println!(
+            "CPU heavy task finished, and if everything went right it did *NOT BLOCKED* other async tasks"
+        );
     });
     let blue = tokio::spawn(async {
         for i in 0..10 {

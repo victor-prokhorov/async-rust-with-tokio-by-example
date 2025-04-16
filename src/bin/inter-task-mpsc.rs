@@ -8,7 +8,7 @@ async fn main() {
     // drop the original sender
     // otherwise it will prevent `join!` to end
     drop(tx);
-    let (final_word, _, _) = tokio::join!(
+    let (final_word, (), ()) = tokio::join!(
         consumer(rx),
         producer(tx1, "orange"),
         producer(tx2, "purple")
