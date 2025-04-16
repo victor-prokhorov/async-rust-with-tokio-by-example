@@ -50,7 +50,9 @@ impl IdActor {
                 }
             }
         }
-        println!("receiver droped - terminating");
+        // Clean up task
+        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        println!("receiver droped and cleanup was successful - terminated");
     }
 }
 
@@ -99,15 +101,28 @@ impl IdHandle {
     }
 
     // Let's consume it as well, so we are sure it's no longer used aftewards
-    async fn shutdown(mut self) {
+    async fn shutdown(self) {
         // This will break out of the loop and `drop` the transmitter
         if self.tx.send(ActorMsg::Shutdown).await.is_err() {
             println!("failed to send shutdown message");
         }
         // Make sure actor is not in a hanging state:
         // we want to see the final termination message before user do anyting else
-        if let Some(handle) = self.actor_task_handle.take() {
-            let _ = handle.await;
+        if let Some(handle) = self.actor_task_handle {
+            // this is the nuclear option, *AS BAD AS IT LOOKS*, just for completeness
+            // handle.abort();
+            match handle.await {
+                Err(err) if err.is_cancelled() => {
+                    // in this arm we might not see the termination!
+                    println!("actor task was already aborted successfully");
+                }
+                Ok(_) => {
+                    println!("driven to completion");
+                }
+                Err(err) => {
+                    println!("actor task error: {err}");
+                }
+            }
         }
     }
 }

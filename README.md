@@ -47,3 +47,7 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - [Slides](https://github.com/thebracket/Ardan-1HourAsync)
 - [`Runtime` and `block_on`](https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html)
 - `RUSTFLAGS="--cfg tokio_unstable" cargo run` with `console-subscriber`
+- Side quest from inter-task communication
+    - [Actors with Tokio](https://draft.ryhl.io/blog/actors-with-tokio/)
+    - [Keynote | Actors with Tokio – a lesson in ownership - Alice Ryhl](https://www.youtube.com/watch?v=fTXuGRP1ee4)
+    - [Actix and Actors in Rust — Nathan Hawkins](https://www.youtube.com/watch?v=W-hvnVeRJzs)
