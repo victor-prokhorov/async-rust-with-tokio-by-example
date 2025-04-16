@@ -1,11 +1,15 @@
 use std::collections::HashSet;
-use tokio::sync::{mpsc, oneshot};
+use tokio::{
+    sync::{mpsc, oneshot},
+    task::JoinHandle,
+};
 
 /// Message types for the actor
 #[derive(Debug)]
 enum ActorMsg {
     GetId { respond_to: oneshot::Sender<u32> },
     ReserveId { id: u32 },
+    Shutdown,
 }
 
 /// Internal actor struct (not exposed)
@@ -41,6 +45,9 @@ impl IdActor {
                 ActorMsg::ReserveId { id } => {
                     self.reserved.insert(id);
                 }
+                ActorMsg::Shutdown => {
+                    break;
+                }
             }
         }
         println!("receiver droped - terminating");
@@ -50,6 +57,7 @@ impl IdActor {
 /// Public handle to talk to the actor
 struct IdHandle {
     tx: mpsc::Sender<ActorMsg>,
+    actor_task_handle: Option<JoinHandle<()>>,
 }
 
 impl IdHandle {
@@ -59,9 +67,12 @@ impl IdHandle {
         let (tx, rx) = mpsc::channel(16);
         let actor = IdActor::new(rx);
         println!("spawning new task");
-        tokio::spawn(actor.run());
+        let actor_task_handle = tokio::spawn(actor.run());
         // Holds sender to interact with actor itself
-        Self { tx }
+        Self {
+            tx,
+            actor_task_handle: Some(actor_task_handle),
+        }
     }
 
     /// Exposes control to then end user
@@ -86,6 +97,19 @@ impl IdHandle {
             println!("failed to reserver");
         }
     }
+
+    // Let's consume it as well, so we are sure it's no longer used aftewards
+    async fn shutdown(mut self) {
+        // This will break out of the loop and `drop` the transmitter
+        if self.tx.send(ActorMsg::Shutdown).await.is_err() {
+            println!("failed to send shutdown message");
+        }
+        // Make sure actor is not in a hanging state:
+        // we want to see the final termination message before user do anyting else
+        if let Some(handle) = self.actor_task_handle.take() {
+            let _ = handle.await;
+        }
+    }
 }
 
 impl Default for IdHandle {
@@ -96,19 +120,18 @@ impl Default for IdHandle {
 
 #[tokio::main]
 async fn main() {
-    {
-        let handle = IdHandle::new();
+    let handle = IdHandle::new();
 
-        handle.reserve(123).await;
+    handle.reserve(123).await;
 
-        let id = handle.get_id().await;
-        println!("got id: {id}");
+    let id = handle.get_id().await;
+    println!("got id: {id}");
 
-        let id2 = handle.get_id().await;
-        println!("got id: {id2}");
-    }
-    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-    println!("ok");
+    let id2 = handle.get_id().await;
+    println!("got id: {id2}");
+
+    handle.shutdown().await;
+    println!("ok - expected to be seen *AFTER* termination message");
 }
 
 #[cfg(test)]
