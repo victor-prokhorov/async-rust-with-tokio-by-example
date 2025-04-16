@@ -9,7 +9,7 @@ use tokio::{
 enum ActorMsg {
     GetId { respond_to: oneshot::Sender<u32> },
     ReserveId { id: u32 },
-    Shutdown,
+    Shutdown { confirmation: oneshot::Sender<()> },
 }
 
 /// Internal actor struct (not exposed)
@@ -45,7 +45,8 @@ impl IdActor {
                 ActorMsg::ReserveId { id } => {
                     self.reserved.insert(id);
                 }
-                ActorMsg::Shutdown => {
+                ActorMsg::Shutdown { confirmation } => {
+                    let _ = confirmation.send(());
                     break;
                 }
             }
@@ -103,9 +104,17 @@ impl IdHandle {
     // Let's consume it as well, so we are sure it's no longer used aftewards
     async fn shutdown(self) {
         // This will break out of the loop and `drop` the transmitter
-        if self.tx.send(ActorMsg::Shutdown).await.is_err() {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        if self
+            .tx
+            .send(ActorMsg::Shutdown { confirmation: tx })
+            .await
+            .is_err()
+        {
             println!("failed to send shutdown message");
         }
+        let _ = rx.await;
+        println!("confirmed cancellation from");
         // Make sure actor is not in a hanging state:
         // we want to see the final termination message before user do anyting else
         if let Some(handle) = self.actor_task_handle {
