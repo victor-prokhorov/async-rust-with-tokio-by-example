@@ -1,21 +1,28 @@
+use std::collections::HashSet;
 use tokio::sync::{mpsc, oneshot};
 
 /// Message types for the actor
 #[derive(Debug)]
 enum ActorMsg {
     GetId { respond_to: oneshot::Sender<u32> },
+    ReserveId { id: u32 },
 }
 
 /// Internal actor struct (not exposed)
 struct IdActor {
     next: u32,
     rx: mpsc::Receiver<ActorMsg>,
+    reserved: HashSet<u32>,
 }
 
 impl IdActor {
     fn new(rx: mpsc::Receiver<ActorMsg>) -> Self {
         println!("new actor");
-        Self { next: 0, rx }
+        Self {
+            next: 0,
+            rx,
+            reserved: HashSet::from([0]),
+        }
     }
 
     async fn run(mut self) {
@@ -24,8 +31,15 @@ impl IdActor {
             println!("received message");
             match msg {
                 ActorMsg::GetId { respond_to } => {
-                    self.next += 1;
+                    while self.reserved.contains(&self.next) {
+                        self.next += 1;
+                    }
+                    self.reserved.insert(self.next);
+                    // Send authorized id to the handler
                     let _ = respond_to.send(self.next);
+                }
+                ActorMsg::ReserveId { id } => {
+                    self.reserved.insert(id);
                 }
             }
         }
@@ -66,6 +80,12 @@ impl IdHandle {
         println!("response received: {id}");
         id
     }
+
+    async fn reserve(&self, id: u32) {
+        if self.tx.send(ActorMsg::ReserveId { id }).await.is_err() {
+            println!("failed to reserver");
+        }
+    }
 }
 
 impl Default for IdHandle {
@@ -78,6 +98,8 @@ impl Default for IdHandle {
 async fn main() {
     {
         let handle = IdHandle::new();
+
+        handle.reserve(123).await;
 
         let id = handle.get_id().await;
         println!("got id: {id}");
@@ -100,5 +122,16 @@ mod tests {
         assert_eq!(handle.get_id().await, 1);
         assert_eq!(handle.get_id().await, 2);
         assert_eq!(handle.get_id().await, 3);
+    }
+
+    #[tokio::test]
+    async fn reserve_id() {
+        // i just want to add some more state to the actor
+        // ideally both `get_id` and `reserve` should be faillable thus return `Result`
+        let handle = IdHandle::new();
+
+        handle.reserve(1).await;
+
+        assert_eq!(handle.get_id().await, 2);
     }
 }
