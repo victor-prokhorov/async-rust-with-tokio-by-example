@@ -51,3 +51,14 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
     - [Actors with Tokio](https://draft.ryhl.io/blog/actors-with-tokio/)
     - [Keynote | Actors with Tokio – a lesson in ownership - Alice Ryhl](https://www.youtube.com/watch?v=fTXuGRP1ee4)
     - [Actix and Actors in Rust — Nathan Hawkins](https://www.youtube.com/watch?v=W-hvnVeRJzs)
+
+
+### entries to epxlore
+
+- check how atomics and rwlock comes to play with async
+- https://rust-lang.guide/guide/learn-async-rust/rust-atomics-and-locs.html
+- https://www.reddit.com/r/rust/comments/f4zldz/i_audited_3_different_implementation_of_async/
+- https://docs.rs/loom/latest/loom/
+- https://github.com/xacrimon/dashmap
+- try smol runtime
+- [Moving beyond Arc<Mutex<T>> - Katharina Fey](https://www.youtube.com/watch?v=Z-2siR9Ki84)
