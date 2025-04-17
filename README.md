@@ -51,7 +51,8 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
     - [Actors with Tokio](https://draft.ryhl.io/blog/actors-with-tokio/)
     - [Keynote | Actors with Tokio – a lesson in ownership - Alice Ryhl](https://www.youtube.com/watch?v=fTXuGRP1ee4)
     - [Actix and Actors in Rust — Nathan Hawkins](https://www.youtube.com/watch?v=W-hvnVeRJzs)
-
+- [Pin, Unpin, and why Rust needs them](https://blog.cloudflare.com/pin-and-unpin-in-rust/)
+![Why we need `Pin<!Unpin>` schema](./why-we-need-pin.svg)
 
 ### entries to epxlore
 
