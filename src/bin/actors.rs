@@ -125,7 +125,7 @@ impl IdHandle {
                     // in this arm we might not see the termination!
                     println!("actor task was already aborted successfully");
                 }
-                Ok(_) => {
+                Ok(()) => {
                     println!("driven to completion");
                 }
                 Err(err) => {
