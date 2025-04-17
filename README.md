@@ -64,4 +64,5 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 - [Moving beyond Arc<Mutex<T>> - Katharina Fey](https://www.youtube.com/watch?v=Z-2siR9Ki84)
 - exposing async app with blocking api https://tokio.rs/tokio/topics/bridging
 - io uring (maybe it's finally time...)
+- try full open telemetry setup
 
