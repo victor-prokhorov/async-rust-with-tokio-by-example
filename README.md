@@ -56,9 +56,6 @@ async fn increment_and_do_stuff(can_incr: &CanIncrement) {
 
 ### entries to epxlore
 
-- check how atomics and rwlock comes to play with async
-- https://rust-lang.guide/guide/learn-async-rust/rust-atomics-and-locs.html
-- https://www.reddit.com/r/rust/comments/f4zldz/i_audited_3_different_implementation_of_async/
 - https://docs.rs/loom/latest/loom/
 - https://github.com/xacrimon/dashmap
 - try smol runtime
