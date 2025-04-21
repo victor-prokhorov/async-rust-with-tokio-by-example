@@ -7,7 +7,7 @@ edition = "2024"
 async-stream = "0.3.6"
 bytes = "1.10.1"
 console-subscriber = "0.4.1"
-criterion = "0.5.1"
+criterion = { version = "0.5.1", features = ["async", "tokio"] }
 futures = "0.3.31"
 futures-util = "0.3.31"
 mini-redis = "0.4.1"
@@ -21,6 +21,12 @@ tracing = { version = "0.1.41", features = ["async-await"] }
 tracing-subscriber = "0.3.19"
 
 [[bench]]
-name = "RwLock-vs-Mutex"
+name = "sync-RwLock-vs-Mutex"
 path = "./src/bin/rw-lock.rs"
+harness = false
+
+
+[[bench]]
+name = "async-RwLock-vs-Mutex"
+path = "./src/bin/rw-lock-from-tokio.rs"
 harness = false

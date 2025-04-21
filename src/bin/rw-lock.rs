@@ -9,7 +9,7 @@ fn simulate_read_work(data: &[String]) -> usize {
 }
 
 fn make_data() -> Vec<String> {
-    (0..10_000).map(|i| format!("item_{}_foo", i)).collect()
+    (0..10_000).map(|i| format!("item_{i}_foo")).collect()
 }
 
 fn mutex_read_benchmark() {
